@@ -1,0 +1,267 @@
+---
+// Oberer Teil der Startseite: H1, Öffnungsstatus, Tagesfahrplan, Knöpfe, Hauptfoto.
+import { getImage } from "astro:assets";
+import quer from "../assets/bilder/platform-bar-kornwestheim-tresen-abends.jpg";
+import hoch from "../assets/bilder/platform-bar-kornwestheim-tresen-hochkant.jpg";
+import { bar } from "../lib/daten";
+import Kontakt from "./Kontakt.astro";
+import { plan, zeilen } from "../lib/plan";
+import { abschnitteAm, uhrzeit } from "../lib/oeffnungszeiten";
+
+const bild = {
+  querAvif: await getImage({ src: quer, format: "avif", widths: [960, 1280, 1600, 2048] }),
+  querWebp: await getImage({ src: quer, format: "webp", widths: [960, 1280, 1600, 2048] }),
+  hochAvif: await getImage({ src: hoch, format: "avif", widths: [480, 720, 960, 1280] }),
+  hochWebp: await getImage({ src: hoch, format: "webp", widths: [480, 720, 960, 1280] }),
+  fallback: await getImage({ src: hoch, format: "jpg", width: 960 }),
+};
+const alt =
+  "Der Tresen im PLATFORM am Abend: rote Lichtleiste unter dem Tresen, Barhocker aus hellem Holz, an der Wand die rote Leuchtschrift PLATFORM.";
+
+// Ohne JavaScript: allgemeine Aussage statt „Jetzt offen“
+const oeffnungen = new Set(Object.values(plan.woche).map((z) => (z === "zu" ? "zu" : z.von)));
+const ohneJs =
+  oeffnungen.size === 1 && !oeffnungen.has("zu")
+    ? `Täglich ab ${uhrzeit([...oeffnungen][0])} offen.`
+    : "Unsere Öffnungszeiten";
+
+// Fahrplan ohne JavaScript: ein normaler Tag (Dienstag)
+const standard = abschnitteAm(plan, "2026-12-15", "di");
+const prozent = (m: number) => (m / 1440) * 100;
+const stunden = [0, 3, 6, 9, 12, 15, 18, 21, 24];
+---
+
+<section class="start" aria-labelledby="start-titel">
+  <div class="start__text">
+    <h1 id="start-titel" class="start__h1">Café &amp; Bar am Bahnhof Kornwestheim</h1>
+    <p class="status" data-status>
+      <span class="status__eins" data-status-eins>{ohneJs}</span>
+      <span class="status__zwei" data-status-zwei hidden></span>
+    </p>
+  </div>
+
+  <figure class="fahrplan" data-fahrplan aria-labelledby="fahrplan-text">
+    <div class="fahrplan__bahn">
+      <svg class="fahrplan__grund" viewBox="0 0 1440 40" preserveAspectRatio="none" aria-hidden="true">
+        <line x1="0" y1="20" x2="1440" y2="20" class="fahrplan__zu" vector-effect="non-scaling-stroke" />
+        {stunden.map((h) => (
+          <line
+            x1={h * 60} x2={h * 60}
+            y1={h % 6 === 0 ? 8 : 13} y2={h % 6 === 0 ? 32 : 27}
+            class="fahrplan__strich"
+            vector-effect="non-scaling-stroke"
+          />
+        ))}
+      </svg>
+      <svg class="fahrplan__offen" data-offen viewBox="0 0 1440 40" preserveAspectRatio="none" aria-hidden="true">
+        {standard.map(([a, b]) => (
+          <line x1={a} x2={b} y1="20" y2="20" vector-effect="non-scaling-stroke" />
+        ))}
+      </svg>
+      <div class="fahrplan__jetzt" data-jetzt hidden><span>jetzt</span></div>
+    </div>
+    <div class="fahrplan__skala" aria-hidden="true">
+      {stunden.map((h) => (
+        <span class:list={[{ nebenbei: h % 6 !== 0 }]} style={`left:${prozent(h * 60)}%`}>{h}</span>
+      ))}
+    </div>
+    <figcaption id="fahrplan-text" class="zeiten">
+      <span class="nur-vorlesen">Öffnungszeiten:</span>
+      <dl>
+        {zeilen(plan.woche).map((z) => (
+          <div>
+            <dt><abbr title={z.tageLang}>{z.tage}</abbr></dt>
+            <dd>{z.zeit}</dd>
+          </div>
+        ))}
+      </dl>
+    </figcaption>
+  </figure>
+
+  <div class="start__aktionen">
+    <Kontakt art="anrufen" class="knopf knopf--rot">Anrufen</Kontakt>
+    <Kontakt art="whatsapp" class="knopf knopf--rahmen">Per WhatsApp schreiben</Kontakt>
+  </div>
+
+  <picture class="start__bild">
+    <source media="(min-width: 56.25em)" type="image/avif" srcset={bild.querAvif.srcSet.attribute} sizes="58vw" />
+    <source media="(min-width: 56.25em)" type="image/webp" srcset={bild.querWebp.srcSet.attribute} sizes="58vw" />
+    <source type="image/avif" srcset={bild.hochAvif.srcSet.attribute} sizes="100vw" />
+    <source type="image/webp" srcset={bild.hochWebp.srcSet.attribute} sizes="100vw" />
+    <img src={bild.fallback.src} width="1536" height="2048" alt={alt} fetchpriority="high" decoding="async" />
+  </picture>
+</section>
+
+<script>
+  import { abschnitteAm, berlin, status, statusText } from "../lib/oeffnungszeiten";
+  import { plan } from "../lib/plan";
+
+  const eins = document.querySelector<HTMLElement>("[data-status-eins]");
+  const zwei = document.querySelector<HTMLElement>("[data-status-zwei]");
+  const fahrplan = document.querySelector<HTMLElement>("[data-fahrplan]");
+  const offen = document.querySelector<SVGSVGElement>("[data-offen]");
+  const jetzt = document.querySelector<HTMLElement>("[data-jetzt]");
+
+  function zeichne(ersteMal: boolean) {
+    const t = new Date();
+    const s = status(plan, t);
+    const [a, b] = statusText(s);
+    if (eins && zwei) {
+      eins.textContent = a;
+      zwei.textContent = b;
+      zwei.hidden = false;
+      eins.parentElement?.classList.toggle("status--zu", !s.offen);
+    }
+    const ort = berlin(t);
+    if (offen) {
+      offen.innerHTML = abschnitteAm(plan, ort.datum, ort.tag)
+        .map(([x1, x2]) => `<line x1="${x1}" x2="${x2}" y1="20" y2="20" vector-effect="non-scaling-stroke"/>`)
+        .join("");
+    }
+    if (jetzt) {
+      jetzt.style.left = `${(ort.minuten / 1440) * 100}%`;
+      jetzt.hidden = false;
+    }
+    if (ersteMal) fahrplan?.classList.add("fahrplan--zeichnen");
+  }
+
+  zeichne(true);
+  setInterval(() => zeichne(false), 60_000);
+</script>
+
+<style>
+  .start {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "text" "plan" "aktionen" "bild";
+    padding-top: clamp(1.5rem, 5vw, 2.5rem);
+  }
+  .start__text { grid-area: text; padding-inline: var(--rand); }
+  .fahrplan { grid-area: plan; margin: 2rem 0 0; padding: 0 var(--rand) 2.5rem; }
+  /* Auf dem Handy übernimmt die feste Leiste unten Anrufen und WhatsApp */
+  .start__aktionen {
+    grid-area: aktionen;
+    display: none;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  /* Am Handy: Foto über die ganze Breite, unten endet es genau an der Eichenfläche */
+  .start__bild { grid-area: bild; display: block; }
+  .start__bild img {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    max-height: 80svh;
+    object-fit: cover;
+    object-position: 50% 62%;
+  }
+
+  .start__h1 {
+    font-family: var(--schrift-text);
+    font-size: clamp(1.25rem, 2.6vw, 1.5rem);
+    font-weight: 600;
+    line-height: 1.3;
+    max-width: 22ch;
+    color: var(--papier);
+  }
+
+  /* Die große Aussage */
+  .status {
+    margin-top: clamp(1rem, 3vw, 1.75rem);
+    font-family: var(--schrift-titel);
+    line-height: 0.98;
+    color: var(--neon);
+  }
+  .status__eins { display: block; font-size: clamp(3.25rem, 15vw, 7.5rem); letter-spacing: -0.005em; }
+  .status__zwei {
+    display: block;
+    margin-top: 0.35em;
+    font-size: clamp(2rem, 8.5vw, 4.25rem);
+    color: var(--papier);
+  }
+  .status--zu .status__eins { color: var(--papier); }
+
+  /* Tagesfahrplan */
+  .fahrplan__bahn { position: relative; height: 2.5rem; }
+  .fahrplan__bahn svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .fahrplan__zu { stroke: var(--stahl); stroke-width: 2; stroke-dasharray: 2 6; }
+  .fahrplan__strich { stroke: var(--stahl); stroke-width: 1; }
+  /* Strich am SVG selbst, damit auch per Skript gezeichnete Linien ihn erben */
+  .fahrplan__offen { stroke: var(--neon); stroke-width: 7; }
+  .fahrplan__jetzt {
+    position: absolute;
+    top: -0.9rem;
+    bottom: -0.2rem;
+    width: 0;
+    border-left: 2px solid var(--papier);
+  }
+  .fahrplan__jetzt span {
+    position: absolute;
+    bottom: 100%;
+    left: 0;
+    transform: translateX(-50%);
+    font-size: 0.875rem;
+    line-height: 1.2;
+    color: var(--papier);
+  }
+  .fahrplan__skala { position: relative; height: 1.5rem; margin-top: 0.25rem; font-size: 0.875rem; color: var(--stahl-hell); }
+  .fahrplan__skala span { position: absolute; top: 0; transform: translateX(-50%); font-variant-numeric: tabular-nums; }
+  .fahrplan__skala span:first-child { transform: none; }
+  .fahrplan__skala span:last-child { transform: translateX(-100%); }
+  .fahrplan__skala .nebenbei { display: none; }
+
+  .zeiten { margin-top: 1rem; }
+  .zeiten dl { margin: 0; display: grid; gap: 0.15rem; }
+  .zeiten dl > div { display: flex; gap: 1rem; }
+  .zeiten dt { min-width: 6.5rem; color: var(--stahl-hell); }
+  .zeiten abbr { text-decoration: none; }
+  .zeiten dd { margin: 0; font-variant-numeric: tabular-nums; }
+
+  /* der einzige Bewegungsmoment: die offene Zeit zieht sich einmal durch */
+  @media (prefers-reduced-motion: no-preference) {
+    .fahrplan--zeichnen .fahrplan__offen { animation: zeichnen 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+    .fahrplan--zeichnen .fahrplan__jetzt { animation: auftauchen 0.25s 0.75s both; }
+  }
+  @keyframes zeichnen {
+    from { clip-path: inset(-10px 100% -10px 0); }
+    to { clip-path: inset(-10px 0 -10px 0); }
+  }
+  @keyframes auftauchen { from { opacity: 0; } to { opacity: 1; } }
+
+  @media (min-width: 40em) {
+    .fahrplan__skala .nebenbei { display: inline; }
+  }
+
+  /* Desktop: links Status, Knöpfe und Fahrplan. Rechts füllt das Foto die ganze
+     dunkle Fläche, vom Kopf bis zur Eichenfläche und bis an den Bildschirmrand. */
+  @media (min-width: 56.25em) {
+    .start {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      grid-template-areas:
+        "text text text text text bild bild bild bild bild bild bild"
+        "aktionen aktionen aktionen aktionen aktionen bild bild bild bild bild bild bild"
+        "plan plan plan plan plan bild bild bild bild bild bild bild";
+      grid-template-rows: auto auto 1fr;
+      column-gap: clamp(1rem, 2.2vw, 2rem);
+      padding-top: 0;
+    }
+    .start__text { padding: clamp(2rem, 5vw, 4.5rem) clamp(0.5rem, 2vw, 2rem) 0 var(--rand); }
+    .start__aktionen { display: flex; padding: 2.25rem 0 0 var(--rand); }
+    /* Das Foto bestimmt die Höhe nicht mit, es füllt nur aus, was die linke Seite braucht */
+    .start__bild { position: relative; min-height: 34rem; }
+    .start__bild img {
+      position: absolute;
+      inset: 0;
+      height: 100%;
+      aspect-ratio: auto;
+      max-height: none;
+      object-position: 42% 50%;
+    }
+    .fahrplan {
+      margin-top: clamp(2.5rem, 4vw, 3.5rem);
+      padding: 0 clamp(0.5rem, 2vw, 2rem) clamp(3rem, 6vw, 5rem) var(--rand);
+      align-self: end;
+    }
+    .status__eins { font-size: clamp(4rem, 7.4vw, 7.5rem); }
+    .status__zwei { font-size: clamp(2rem, 3.6vw, 3.5rem); }
+  }
+</style>

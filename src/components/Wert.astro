@@ -1,0 +1,7 @@
+---
+// Zeigt einen Wert aus bar.yaml. Fehlt er noch, erscheint eine gelbe Markierung.
+import { istPlatzhalter } from "../lib/daten";
+interface Props { wert: string; was: string }
+const { wert, was } = Astro.props;
+---
+{istPlatzhalter(wert) ? <mark class="fehlt">fehlt noch: {was}</mark> : wert}

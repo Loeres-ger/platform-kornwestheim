@@ -1,0 +1,46 @@
+---
+// Liste von Getränken: Name (mit Kennzeichnung) links, Menge und Preis in festen Spalten rechts.
+import type { Position } from "../lib/daten";
+interface Props { positionen: Position[]; klein?: boolean }
+const { positionen, klein = false } = Astro.props;
+---
+
+<ul class:list={["positionen", { "positionen--klein": klein }]} role="list">
+  {positionen.map((p) => (
+    <li>
+      <span class="positionen__name">
+        {p.name}
+        {p.kennz && <span class="positionen__kennz" title="Kennzeichnung">({p.kennz})</span>}
+      </span>
+      <span class="positionen__menge">{p.menge ?? ""}</span>
+      <span class="positionen__preis">{p.preis}&nbsp;€</span>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .positionen {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content max-content;
+    column-gap: clamp(0.75rem, 2.5vw, 2rem);
+    row-gap: 0.55rem;
+  }
+  .positionen li {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+    align-items: baseline;
+  }
+  .positionen__name { min-width: 0; }
+  .positionen__kennz { margin-left: 0.3em; font-size: 0.875rem; color: #5d5552; white-space: nowrap; }
+  .positionen__menge { color: #5d5552; font-size: 0.9375rem; text-align: right; white-space: nowrap; }
+  .positionen__preis {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+</style>

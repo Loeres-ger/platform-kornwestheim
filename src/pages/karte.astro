@@ -1,0 +1,227 @@
+---
+// Die ganze Getränkekarte als Text, gesetzt wie auf Papier. Inhalt aus content/karte.yaml.
+import Basis from "../layouts/Basis.astro";
+import Positionen from "../components/Positionen.astro";
+import { bar, karte, type Position } from "../lib/daten";
+
+const kategorien = karte.kategorien;
+
+// Lange Listen stehen am Desktop in zwei Spalten, am Handy einfach untereinander.
+const LANG = 14;
+const haelften = (xs: Position[]) => {
+  const mitte = Math.ceil(xs.length / 2);
+  return [xs.slice(0, mitte), xs.slice(mitte)];
+};
+---
+
+<Basis
+  titel="Getränkekarte | PLATFORM Café & Bar Kornwestheim"
+  beschreibung="Die ganze Getränkekarte vom PLATFORM in Kornwestheim: Spaten und Franziskaner vom Fass, Spritz, Longdrinks, Kaffee und Getränke to go. Mit Preisen."
+  pfad="/karte"
+  krumen={[{ name: "Getränkekarte", pfad: "/karte" }]}
+>
+  <div class="karte">
+    <div class="karte__innen">
+      <header class="karte__kopf">
+        <h1>
+          <span class="karte__titel">Getränkekarte</span>{" "}
+          <span class="karte__ort">{bar.name} am Bahnhof {bar.stadt}</span>
+        </h1>
+        <p>Alles, was es bei uns am Tresen gibt. Preise in Euro.</p>
+      </header>
+
+      <nav class="sprung" aria-label="Kategorien der Karte">
+        <ul role="list">
+          {kategorien.map((k) => (
+            <li><a href={`#${k.id}`}>{k.titel}</a></li>
+          ))}
+        </ul>
+      </nav>
+
+      {kategorien.map((k) => (
+        <section class="kategorie" id={k.id} aria-labelledby={`${k.id}-titel`}>
+          <h2 id={`${k.id}-titel`}>{k.titel}</h2>
+          {k.hinweis && <p class="kategorie__hinweis">{k.hinweis}</p>}
+          {k.positionen && k.positionen.length > LANG ? (
+            <div class="kategorie__spalten">
+              {haelften(k.positionen).map((teil) => <Positionen positionen={teil} />)}
+            </div>
+          ) : (
+            k.positionen && <Positionen positionen={k.positionen} />
+          )}
+          {k.gruppen?.map((g) => (
+            <div class="kategorie__gruppe">
+              <h3>{g.titel}</h3>
+              <Positionen positionen={g.positionen} />
+            </div>
+          ))}
+        </section>
+      ))}
+
+      <div class="karte__legende">
+        {karte.legende.length > 0 ? (
+          <>
+            <h2>Zusatzstoffe und Allergene</h2>
+            <dl>
+              {karte.legende.map((l) => (
+                <div>
+                  <dt>{l.zeichen}</dt>
+                  <dd>{l.text}</dd>
+                </div>
+              ))}
+            </dl>
+          </>
+        ) : (
+          <p>
+            Die Zeichen in Klammern stehen für Zusatzstoffe und Allergene.
+            Die Erklärung dazu ergänzen wir hier in Kürze.
+          </p>
+        )}
+      </div>
+    </div>
+  </div>
+</Basis>
+
+<script>
+  // Markiert in der Sprungleiste die Kategorie, die gerade oben im Bild ist.
+  // Ohne JavaScript bleiben die Sprungmarken ganz normale Links.
+  const leiste = document.querySelector<HTMLElement>(".sprung ul");
+  const links = new Map(
+    [...document.querySelectorAll<HTMLAnchorElement>(".sprung a")].map((a) => [a.hash.slice(1), a]),
+  );
+  const abschnitte = [...document.querySelectorAll<HTMLElement>(".kategorie")];
+  const ruhig = matchMedia("(prefers-reduced-motion: reduce)");
+  const sichtbar = new Set<Element>();
+  let aktiv = "";
+
+  function setze(id: string) {
+    if (id === aktiv) return;
+    aktiv = id;
+    links.forEach((a, k) => (k === id ? a.setAttribute("aria-current", "location") : a.removeAttribute("aria-current")));
+    const a = links.get(id);
+    // am Handy die waagrechte Leiste mitziehen, damit die Markierung sichtbar bleibt
+    if (a && leiste && leiste.scrollWidth > leiste.clientWidth) {
+      leiste.scrollTo({
+        left: a.offsetLeft - (leiste.clientWidth - a.offsetWidth) / 2,
+        behavior: ruhig.matches ? "auto" : "smooth",
+      });
+    }
+  }
+
+  // Die letzte Kategorie erreicht das obere Band oft nicht, weil die Seite vorher endet.
+  // Ist das Ende der Karte im Bild, gilt deshalb sie als aktuell.
+  const ende = document.querySelector(".karte__legende");
+  let amEnde = false;
+
+  function berechne() {
+    const erster = amEnde ? abschnitte.at(-1) : abschnitte.find((s) => sichtbar.has(s));
+    if (erster) setze(erster.id);
+  }
+
+  const beobachter = new IntersectionObserver(
+    (eintraege) => {
+      for (const e of eintraege) (e.isIntersecting ? sichtbar.add(e.target) : sichtbar.delete(e.target));
+      berechne();
+    },
+    { rootMargin: "-25% 0px -65% 0px" },
+  );
+  abschnitte.forEach((s) => beobachter.observe(s));
+
+  if (ende) {
+    new IntersectionObserver(([e]) => {
+      amEnde = e.isIntersecting;
+      berechne();
+    }).observe(ende);
+  }
+</script>
+
+<style>
+  .karte {
+    background: var(--papier);
+    color: var(--decke);
+    --fokus: var(--decke);
+    padding: clamp(2.5rem, 6vw, 5rem) var(--rand) var(--abschnitt);
+  }
+  .karte__innen { max-width: 88rem; margin-inline: auto; }
+
+  .karte__kopf h1 { display: grid; gap: 0.5rem; }
+  .karte__titel { font-family: var(--schrift-titel); font-size: clamp(2.75rem, 10vw, 5.5rem); line-height: 1; }
+  .karte__ort { font-family: var(--schrift-text); font-size: 1.125rem; font-weight: 600; line-height: 1.3; }
+  .karte__kopf p { margin-top: 1rem; max-width: 40ch; }
+
+  /* Am Handy klebt die Sprungleiste oben und lässt sich waagrecht wischen */
+  .sprung {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    margin: 2rem calc(var(--rand) * -1) 0;
+    background: var(--papier);
+    border-bottom: 1px solid #cfcbc4; /* trennt die Leiste von der Karte, die darunter durchläuft */
+  }
+  .sprung ul {
+    position: relative;
+    list-style: none;
+    margin: 0;
+    padding: 0.75rem var(--rand);
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .sprung ul::-webkit-scrollbar { display: none; }
+  .sprung a {
+    display: inline-block;
+    padding: 0.5rem 0.9rem;
+    border: 1.5px solid var(--decke);
+    border-radius: 2px;
+    text-decoration: none;
+    white-space: nowrap;
+    font-size: 1rem;
+    transition: background-color 0.25s, color 0.25s;
+  }
+  .sprung a:hover,
+  .sprung a[aria-current="location"] { background: var(--decke); color: var(--papier); }
+
+  .kategorie { padding-top: clamp(2.5rem, 6vw, 4rem); scroll-margin-top: 4.5rem; }
+  .kategorie h2 { margin-bottom: 1.25rem; }
+  .kategorie__hinweis { margin: -0.75rem 0 1.25rem; color: #5d5552; }
+  .kategorie__spalten { display: grid; row-gap: 0.55rem; align-items: start; }
+  .kategorie__gruppe + .kategorie__gruppe { margin-top: 2rem; }
+  .kategorie__gruppe h3 { margin-bottom: 0.75rem; color: var(--neon-dunkel); }
+
+  .karte__legende { margin-top: 3.5rem; max-width: 60ch; font-size: 1rem; color: #5d5552; }
+  .karte__legende h2 { font-size: 1.5rem; color: var(--decke); margin-bottom: 1rem; }
+  .karte__legende dl { margin: 0; display: grid; gap: 0.25rem; }
+  .karte__legende dl div { display: flex; gap: 0.75rem; }
+  .karte__legende dt { min-width: 2.5rem; font-weight: 600; color: var(--decke); }
+  .karte__legende dd { margin: 0; }
+
+  @media (min-width: 56.25em) {
+    .karte__innen {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: clamp(1rem, 2.2vw, 2rem);
+    }
+    .karte__kopf { grid-column: 1 / span 12; }
+    .sprung {
+      position: static;
+      grid-column: 1 / span 3;
+      grid-row: 2 / span 20;
+      margin: 3rem 0 0;
+      background: none;
+      border: 0;
+    }
+    .sprung ul {
+      position: sticky;
+      top: 1.5rem;
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 0;
+      overflow: visible;
+    }
+    .kategorie, .karte__legende { grid-column: 5 / span 7; }
+    .kategorie { scroll-margin-top: 1.5rem; }
+    .kategorie:first-of-type { padding-top: 3rem; }
+    .kategorie__spalten { grid-template-columns: 1fr 1fr; column-gap: clamp(2rem, 4vw, 3.5rem); }
+  }
+</style>

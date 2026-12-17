@@ -1,0 +1,44 @@
+---
+// Kurzer Öffnungsstatus („Jetzt offen. Bis 3 Uhr.“). Ohne JavaScript steht ein fester Satz da.
+import { plan } from "../lib/plan";
+import { uhrzeit } from "../lib/oeffnungszeiten";
+
+const anfaenge = new Set(Object.values(plan.woche).flatMap((z) => (z === "zu" ? [] : [z.von])));
+const ohneJs = anfaenge.size === 1 ? `Täglich ab ${uhrzeit([...anfaenge][0])} offen.` : "Öffnungszeiten siehe unten.";
+---
+
+<p class="statuszeile" data-statuszeile>
+  <span data-sz-eins>{ohneJs}</span>{" "}
+  <span data-sz-zwei hidden></span>
+</p>
+
+<script>
+  import { status, statusText } from "../lib/oeffnungszeiten";
+  import { plan } from "../lib/plan";
+
+  const zeile = document.querySelector<HTMLElement>("[data-statuszeile]");
+  const eins = document.querySelector<HTMLElement>("[data-sz-eins]");
+  const zwei = document.querySelector<HTMLElement>("[data-sz-zwei]");
+
+  function aktualisiere() {
+    const s = status(plan, new Date());
+    const [a, b] = statusText(s);
+    if (!zeile || !eins || !zwei) return;
+    eins.textContent = a;
+    zwei.textContent = b;
+    zwei.hidden = false;
+    zeile.classList.toggle("statuszeile--zu", !s.offen);
+  }
+  aktualisiere();
+  setInterval(aktualisiere, 60_000);
+</script>
+
+<style>
+  .statuszeile {
+    font-family: var(--schrift-titel);
+    font-size: clamp(1.5rem, 4vw, 2rem);
+    line-height: 1.15;
+  }
+  .statuszeile [data-sz-eins] { color: var(--neon); }
+  .statuszeile--zu [data-sz-eins] { color: var(--stahl-hell); }
+</style>

@@ -1,0 +1,15 @@
+---
+// „Anrufen“ und „WhatsApp“. Ist die Nummer der Bar noch nicht hinterlegt, bleibt der Knopf
+// sichtbar, öffnet aber nur ein kleines Fenster mit diesem Hinweis (Popover, ohne JavaScript).
+import { telLink, telefonBekannt, whatsappBekannt, whatsappLink } from "../lib/daten";
+interface Props { art: "anrufen" | "whatsapp"; class?: string }
+const { art, class: klasse, ...rest } = Astro.props;
+const bekannt = art === "anrufen" ? telefonBekannt : whatsappBekannt;
+const href = art === "anrufen" ? telLink : whatsappLink;
+---
+
+{bekannt ? (
+  <a class={klasse} href={href} rel={art === "whatsapp" ? "noopener" : undefined} {...rest}><slot /></a>
+) : (
+  <button type="button" class={klasse} popovertarget="keine-nummer" {...rest}><slot /></button>
+)}

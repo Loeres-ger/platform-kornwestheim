@@ -1,0 +1,58 @@
+---
+import { url } from "../lib/pfad";
+// Öffnungszeiten und Weg als rote Fläche, wie die Leuchtschrift über dem Tresen.
+import { adresseBekannt, bar, routeLink } from "../lib/daten";
+import { plan, zeilen } from "../lib/plan";
+const zeiten = zeilen(plan.woche);
+---
+
+<section class="flaeche flaeche--rot zeitenweg" aria-labelledby="zeiten-titel">
+  <div class="raster">
+    <h2 id="zeiten-titel" class="zeitenweg__titel">Öffnungszeiten</h2>
+    <dl class="zeitenweg__zeiten">
+      {zeiten.map((z) => (
+        <div>
+          <dt>{z.tageLang}</dt>
+          <dd>{z.zeit}</dd>
+        </div>
+      ))}
+    </dl>
+    <div class="zeitenweg__weg">
+      <p class="zeitenweg__lage">
+        {bar.lage}.
+        {adresseBekannt && (
+          <>
+            <br />
+            {bar.adresse.strasse},{" "}<span class="am-stueck">{bar.adresse.plz} {bar.adresse.ort}</span>
+          </>
+        )}
+      </p>
+      <div class="zeitenweg__aktionen">
+        <a class="knopf knopf--decke" href={routeLink} rel="noopener">Route öffnen</a>
+        <a href={url("/anfahrt")}>Anfahrt ansehen</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .zeitenweg__titel { margin-bottom: 1.5rem; }
+  .zeitenweg__zeiten { margin: 0; display: grid; gap: 1.25rem; }
+  .zeitenweg__zeiten dt { font-size: 1.125rem; }
+  .zeitenweg__zeiten dd {
+    margin: 0;
+    font-family: var(--schrift-titel);
+    font-size: clamp(2rem, 7vw, 3.5rem);
+    line-height: 1.05;
+  }
+  .zeitenweg__weg { margin-top: clamp(2.5rem, 6vw, 3.5rem); display: grid; gap: 1.25rem; justify-items: start; }
+  .zeitenweg__lage { font-size: 1.25rem; max-width: 30ch; }
+  .zeitenweg__aktionen { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; }
+  .zeitenweg__aktionen a:not(.knopf) { padding-block: 0.5rem; }
+
+  @media (min-width: 56.25em) {
+    .zeitenweg__titel { grid-column: 2 / span 10; }
+    .zeitenweg__zeiten { grid-column: 2 / span 6; align-self: start; }
+    .zeitenweg__weg { grid-column: 9 / span 4; margin-top: 0; align-self: end; }
+  }
+</style>

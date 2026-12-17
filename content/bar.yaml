@@ -1,0 +1,101 @@
+# Alle Daten der Bar an einer Stelle.
+# Was hier steht, erscheint überall auf der Website gleich (auch für Google).
+# Alles mit PLATZHALTER muss vor dem Start ersetzt werden.
+
+name: "PLATFORM Café & Bar"
+kurzname: "PLATFORM"
+spruch: "Am Gleis. Mit Stil."
+
+# --- Adresse ---------------------------------------------------------------
+stadt: "Kornwestheim"
+lage: "In der Unterführung am Bahnhof Kornwestheim"
+adresse:
+  strasse: "Bahnhofstraße 14"
+  plz: "70806"   # Kornwestheim hat nur diese eine PLZ
+  ort: "Kornwestheim"
+  land: "DE"
+# Koordinaten des Eingangs (z. B. aus Google Maps: Rechtsklick auf den Eingang)
+geo:
+  breite: null # PLATZHALTER
+  laenge: null # PLATZHALTER
+
+# --- Anfahrt ---------------------------------------------------------------
+# Geprüft im Dezember 2026: S4 und S5 halten am Bahnhof Kornwestheim,
+# in der Fahrplanauskunft heißt die Haltestelle "Kornwestheim Pbf".
+anfahrt:
+  bahn_linien: ["S4", "S5"]
+  haltestelle: "Kornwestheim Pbf"
+  parken: ""   # leer = auf der Seite steht nichts zum Parken (so gewünscht). Sonst ein kurzer Satz.
+
+# --- Kontakt ---------------------------------------------------------------
+telefon:
+  anzeige: "PLATZHALTER"         # so wie es auf der Seite steht, z. B. 07154 123456
+  international: "PLATZHALTER"   # nur Ziffern mit +49, z. B. +497154123456
+whatsapp:
+  nummer: "PLATZHALTER"          # nur Ziffern mit 49 vorne, ohne +, z. B. 497154123456
+  text: "Hallo PLATFORM, "
+email: "PLATZHALTER"
+
+# --- Öffnungszeiten --------------------------------------------------------
+# Zeit über Mitternacht einfach so eintragen: von 08:30 bis 03:00 heißt,
+# dass bis 3 Uhr in der Nacht zum nächsten Tag offen ist.
+# Ruhetag: statt der Zeiten "zu" schreiben, z. B.  mo: zu
+oeffnungszeiten:
+  mo: { von: "08:30", bis: "03:00" }
+  di: { von: "08:30", bis: "03:00" }
+  mi: { von: "08:30", bis: "03:00" }
+  do: { von: "08:30", bis: "03:00" }
+  fr: { von: "08:30", bis: "05:00" }
+  sa: { von: "08:30", bis: "05:00" }
+  so: { von: "08:30", bis: "03:00" }
+
+# Feiertage und Ausnahmen. Beispiele (das # vorne entfernen):
+#  - { datum: "2026-12-24", zu: true, hinweis: "Heiligabend zu" }
+#  - { datum: "2026-12-31", von: "08:30", bis: "06:00", hinweis: "Silvester länger" }
+sonderzeiten: []
+# An Feiertagen normal geöffnet (bestätigt im Dezember 2026)
+feiertage_normal: true
+
+# --- Was die Bar ausmacht (nur bestätigte Fakten) -------------------------
+eroeffnet: "Dezember 2026"
+live_sport: ["Sky", "DAZN"]
+raucherbereich: true
+bargeld: true
+zahlung: ["EC-Karte", "Kreditkarte", "Apple Pay", "Google Pay"]   # Kartenzahlung
+wlan: true
+stufenloser_zugang: true
+barrierefreies_wc: true
+
+# --- Online ----------------------------------------------------------------
+domain: "PLATZHALTER"   # z. B. https://www.platform-kornwestheim.de
+social: []              # z. B. ["https://www.instagram.com/..."]
+
+# --- Impressum -------------------------------------------------------------
+# Bei einer GmbH: unter inhaber die Firma und unter vertreten den Geschäftsführer.
+# Gibt es keine USt-ID oder keinen Registereintrag: "" eintragen.
+impressum:
+  inhaber: "PLATZHALTER"      # Vor- und Nachname oder Firma
+  rechtsform: "PLATZHALTER"   # z. B. Einzelunternehmen, GmbH
+  vertreten: ""               # nur bei GmbH & Co.: wer die Firma vertritt
+  ust_id: "PLATZHALTER"       # z. B. DE123456789
+  register: "PLATZHALTER"     # z. B. Amtsgericht Stuttgart, HRB 123456
+
+# --- Hosting (für die Datenschutzerklärung) -------------------------------
+hosting:
+  name: "PLATZHALTER"      # Firma des Hosters, z. B. ALL-INKL.COM
+  adresse: "PLATZHALTER"   # Anschrift des Hosters aus dessen Impressum
+
+# --- Testseite -------------------------------------------------------------
+# Solange die Seite nur zum Testen online ist (GitHub Pages), stehen im Impressum und
+# in der Datenschutzerklärung diese Angaben statt der Bar. Zum Start: aktiv: false.
+testseite:
+  aktiv: true
+  name: "Elias Zarga"
+  strasse: "Lenauweg 8"
+  plz: "71642"
+  ort: "Ludwigsburg"
+  email: "zarga.elias@gmail.com"
+
+# Vorschau: true = Suchmaschinen sollen die Seite NICHT aufnehmen (noindex).
+# Erst zum Start auf false stellen.
+vorschau: true

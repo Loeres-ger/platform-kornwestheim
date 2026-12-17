@@ -1,0 +1,94 @@
+---
+// Häufige Fragen zum Aufklappen. Text und JSON-LD kommen aus derselben Quelle
+// (src/lib/fragen.ts). Eingebautes <details>: geht ohne JavaScript, mit Tastatur,
+// und die Suche im Browser (Strg+F) klappt passende Antworten von selbst auf.
+import { fragen } from "../lib/fragen";
+const liste = fragen();
+---
+
+<section class="flaeche flaeche--eiche fragen" aria-labelledby="fragen-titel">
+  <div class="raster">
+    <h2 id="fragen-titel" class="fragen__titel">Häufige Fragen</h2>
+    <div class="fragen__liste">
+      {liste.map((f) => (
+        <details class="frage">
+          <summary>
+            <span class="frage__text">{f.frage}</span>
+            <span class="frage__zeichen" aria-hidden="true"></span>
+          </summary>
+          <div class="frage__antwort">
+            <p>{f.antwort}</p>
+          </div>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .fragen { --linie: color-mix(in srgb, var(--decke) 30%, transparent); }
+  .fragen__titel { margin-bottom: clamp(1.75rem, 4vw, 2.5rem); }
+  .fragen__liste { border-bottom: 2px solid var(--linie); }
+
+  .frage { border-top: 2px solid var(--linie); transition: border-color 0.2s ease; }
+  .frage:has(summary:hover),
+  .frage[open] { border-top-color: var(--decke); }
+
+  .frage summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding-block: clamp(1.1rem, 2.4vw, 1.5rem);
+    cursor: pointer;
+    list-style: none;
+  }
+  .frage summary::-webkit-details-marker { display: none; }
+  .frage__text {
+    font-family: var(--schrift-titel);
+    font-size: clamp(1.3rem, 2.4vw, 1.75rem);
+    line-height: 1.2;
+  }
+
+  /* Plus, das beim Öffnen zum Minus wird: zwei Striche, der senkrechte dreht sich weg */
+  .frage__zeichen { position: relative; flex: none; width: 1.25rem; height: 1.25rem; }
+  .frage__zeichen::before,
+  .frage__zeichen::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 2px;
+    margin-top: -1px;
+    background: currentColor;
+    transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .frage__zeichen::after { transform: rotate(90deg); }
+  .frage[open] .frage__zeichen::after { transform: rotate(0deg); }
+
+  .frage__antwort { padding: 0 2.75rem clamp(1.25rem, 2.6vw, 1.75rem) 0; }
+  .frage__antwort p { max-width: 56ch; font-size: 1.125rem; line-height: 1.55; }
+
+  /* Die Antwort gleitet auf statt zu springen (wo der Browser es kann) */
+  @media (prefers-reduced-motion: no-preference) {
+    .fragen__liste { interpolate-size: allow-keywords; }
+    .frage::details-content {
+      block-size: 0;
+      overflow-y: clip;
+      transition:
+        block-size 0.32s cubic-bezier(0.2, 0.7, 0.2, 1),
+        content-visibility 0.32s allow-discrete;
+    }
+    .frage[open]::details-content { block-size: auto; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .frage, .frage__zeichen::before, .frage__zeichen::after { transition: none; }
+  }
+
+  @media (min-width: 56.25em) {
+    /* Überschrift links, die Fragen rechts daneben in einer ruhigen Spalte */
+    .fragen__titel { grid-column: 1 / span 4; grid-row: 1; align-self: start; margin-top: 1.1rem; }
+    .fragen__liste { grid-column: 5 / span 8; grid-row: 1; }
+  }
+</style>

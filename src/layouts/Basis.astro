@@ -1,0 +1,66 @@
+---
+import "../styles/global.css";
+import Kopf from "../components/Kopf.astro";
+import Fuss from "../components/Fuss.astro";
+import Leiste from "../components/Leiste.astro";
+import KeineNummer from "../components/KeineNummer.astro";
+import { bar, telefonBekannt, whatsappBekannt } from "../lib/daten";
+import { url } from "../lib/pfad";
+import { absolut, alsSkript, basisBekannt, brotkrumen, teilbild } from "../lib/seo";
+
+interface Props {
+  titel: string;
+  beschreibung: string;
+  pfad: string;
+  /** Brotkrumen für Unterseiten (ohne Startseite), z. B. [{ name: "Getränkekarte", pfad: "/karte" }] */
+  krumen?: { name: string; pfad: string }[];
+  /** Seite nie in Suchmaschinen aufnehmen (z. B. 404) */
+  noindex?: boolean;
+  /** Strukturierte Daten dieser Seite (JSON-LD), z. B. [barDaten(), fragenDaten()] */
+  daten?: unknown[];
+}
+const { titel, beschreibung, pfad, krumen, noindex = false, daten = [] } = Astro.props;
+const jsonld = [...daten, ...(krumen?.length ? [brotkrumen(krumen)] : [])];
+const kanonisch = basisBekannt ? absolut(pfad) : null;
+---
+
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{titel}</title>
+    <meta name="description" content={beschreibung} />
+    {(bar.vorschau || noindex) && <meta name="robots" content="noindex, nofollow" />}
+    {kanonisch && !noindex && !bar.vorschau && <link rel="canonical" href={kanonisch} />}
+    <meta name="theme-color" content="#221918" />
+    <link rel="preload" href={url("/fonts/tilt-neon-latin.woff2")} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={url("/fonts/barlow-400-latin.woff2")} as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href={url("/favicon.ico")} sizes="any" />
+    <link rel="icon" href={url("/favicon-32.png")} type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href={url("/apple-touch-icon.png")} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:site_name" content={bar.name} />
+    <meta property="og:title" content={titel} />
+    <meta property="og:description" content={beschreibung} />
+    {kanonisch && <meta property="og:url" content={kanonisch} />}
+    <meta property="og:image" content={absolut(teilbild.pfad)} />
+    <meta property="og:image:width" content={String(teilbild.breite)} />
+    <meta property="og:image:height" content={String(teilbild.hoehe)} />
+    <meta property="og:image:alt" content={teilbild.alt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {jsonld.map((d) => <script type="application/ld+json" set:html={alsSkript(d)} />)}
+    <slot name="kopfdaten" />
+  </head>
+  <body>
+    <a class="springen" href="#inhalt">Zum Inhalt springen</a>
+    <Kopf pfad={pfad} />
+    <main id="inhalt">
+      <slot />
+    </main>
+    <Fuss />
+    <Leiste />
+    {(!telefonBekannt || !whatsappBekannt) && <KeineNummer />}
+  </body>
+</html>

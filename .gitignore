@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.astro/
+
+# Originale aus dem Material (Fotos, Video): nie hochladen, nur lokal.
+/WhatsApp *
+# Interne Arbeitsnotizen: nur lokal.
+/docs/masterprompt.md
+/docs/material.md
+# Lokale Einstellungen
+.claude/settings.local.json

@@ -1,0 +1,36 @@
+---
+// Rahmen für Impressum und Datenschutz: ruhige Textspalte auf Papier.
+import { bar } from "../lib/daten";
+interface Props { titel: string }
+const { titel } = Astro.props;
+---
+
+<article class="flaeche flaeche--papier recht">
+  <div class="recht__innen">
+    <h1>{titel}</h1>
+    {bar.vorschau && !bar.testseite.aktiv && (
+      <p class="recht__entwurf">
+        Entwurf. Vor dem Start von einer Fachperson prüfen lassen und alle markierten Stellen ausfüllen.
+      </p>
+    )}
+    <slot />
+  </div>
+</article>
+
+<style>
+  .recht__innen { max-width: 44rem; margin-inline: auto; }
+  .recht h1 { font-family: var(--schrift-titel); font-size: clamp(2.5rem, 8vw, 4rem); line-height: 1.05; margin-bottom: 1.5rem; }
+  .recht__entwurf {
+    margin-bottom: 2rem;
+    padding: 0.75rem 1rem;
+    background: var(--decke);
+    color: var(--papier);
+    font-size: 1rem;
+  }
+  .recht :global(h2) { font-size: clamp(1.5rem, 3.5vw, 1.875rem); margin: 2.5rem 0 0.75rem; }
+  .recht :global(h3) { font-size: 1.25rem; margin: 1.5rem 0 0.5rem; }
+  .recht :global(p + p), .recht :global(ul) { margin-top: 0.75rem; }
+  .recht :global(ul) { padding-left: 1.25rem; }
+  .recht :global(li + li) { margin-top: 0.35rem; }
+  .recht :global(.fehlt) { background: #f6d55c; color: var(--decke); padding: 0 0.25rem; }
+</style>

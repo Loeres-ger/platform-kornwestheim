@@ -1,0 +1,222 @@
+---
+// Anfahrt: Lage, Route, alle Öffnungszeiten, S-Bahn, Barrierefreiheit. Keine eingebettete Karte.
+import { getImage } from "astro:assets";
+import Basis from "../layouts/Basis.astro";
+import StatusZeile from "../components/StatusZeile.astro";
+import tuer from "../assets/bilder/platform-bar-kornwestheim-glastuer-unterfuehrung.jpg";
+import { adresseBekannt, bar, istPlatzhalter, routeLink } from "../lib/daten";
+import Kontakt from "../components/Kontakt.astro";
+import { plan } from "../lib/plan";
+import { TAGE, TAG_NAME, uhrzeit } from "../lib/oeffnungszeiten";
+import { barDaten } from "../lib/seo";
+
+const bild = {
+  avif: await getImage({ src: tuer, format: "avif", widths: [560, 800, 1000] }),
+  webp: await getImage({ src: tuer, format: "webp", widths: [560, 800, 1000] }),
+  jpg: await getImage({ src: tuer, format: "jpg", width: 1000 }),
+};
+const groessen = "(min-width: 56.25em) 50vw, 100vw";
+
+const woche = TAGE.map((t) => {
+  const z = plan.woche[t];
+  return { tag: t, name: TAG_NAME[t], zeit: z === "zu" ? "zu" : `${uhrzeit(z.von).replace(" Uhr", "")} bis ${uhrzeit(z.bis)}` };
+});
+const ueberNacht = Object.values(plan.woche).some((z) => z !== "zu" && z.bis < z.von);
+
+const heute = new Date().toISOString().slice(0, 10);
+const datumLang = (iso: string) =>
+  new Intl.DateTimeFormat("de-DE", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${iso}T12:00:00Z`));
+const sonder = (plan.sonderzeiten ?? [])
+  .filter((s) => s.datum >= heute)
+  .map((s) => ({
+    datum: datumLang(s.datum),
+    zeit: s.zu ? "geschlossen" : `${uhrzeit(s.von!).replace(" Uhr", "")} bis ${uhrzeit(s.bis!)}`,
+    hinweis: s.hinweis,
+  }));
+
+const linien = bar.anfahrt.bahn_linien;
+const linienText = linien.length > 1 ? `${linien.slice(0, -1).join(", ")} und ${linien.at(-1)}` : linien[0];
+const parken = bar.anfahrt.parken && !istPlatzhalter(bar.anfahrt.parken) ? bar.anfahrt.parken : null;
+const ohneStufen = [
+  bar.stufenloser_zugang && "Der Zugang ist stufenlos",
+  bar.barrierefreies_wc && "es gibt ein barrierefreies WC",
+].filter(Boolean) as string[];
+---
+
+<Basis
+  titel="Anfahrt und Öffnungszeiten | PLATFORM Kornwestheim"
+  beschreibung="So findest du das PLATFORM: in der Unterführung am Bahnhof Kornwestheim, mit S4 und S5 erreichbar. Täglich ab 8:30 offen, Fr und Sa bis 5 Uhr."
+  pfad="/anfahrt"
+  krumen={[{ name: "Anfahrt", pfad: "/anfahrt" }]}
+  daten={[barDaten()]}
+>
+  <section class="weg bis-rand" aria-labelledby="weg-titel">
+    <div class="raster">
+      <div class="weg__text">
+        <h1 id="weg-titel">
+          <span class="weg__titel">So findest du uns</span>{" "}
+          <span class="weg__ort">{bar.name} am Bahnhof {bar.stadt}</span>
+        </h1>
+        <p class="weg__lage">
+          {bar.lage}.
+          {adresseBekannt && (
+            <>
+              <br />
+              {bar.adresse.strasse},{" "}<span class="am-stueck">{bar.adresse.plz} {bar.adresse.ort}</span>
+            </>
+          )}
+        </p>
+        <p class="weg__tuer">
+          Unser Eingang ist die Glastür in der Unterführung. Auf dem Foto siehst du sie von innen, links.
+        </p>
+        <StatusZeile />
+        <div class="weg__aktionen">
+          <a class="knopf knopf--rot" href={routeLink} rel="noopener">Route öffnen</a>
+          <Kontakt art="anrufen" class="knopf knopf--rahmen">Anrufen</Kontakt>
+        </div>
+      </div>
+      <picture class="weg__bild">
+        <source type="image/avif" srcset={bild.avif.srcSet.attribute} sizes={groessen} />
+        <source type="image/webp" srcset={bild.webp.srcSet.attribute} sizes={groessen} />
+        <img
+          src={bild.jpg.src}
+          width="1000"
+          height="900"
+          decoding="async"
+          fetchpriority="high"
+          alt="Blick vom Tresen zum Eingang: links die Glastür zur Unterführung, daneben ein Gast, an der Wand ein Bild mit Dampflok, rechts Fenster mit Lichterketten."
+        />
+      </picture>
+    </div>
+  </section>
+
+  <section class="flaeche flaeche--eiche zeiten" aria-labelledby="zeiten-titel">
+    <div class="raster">
+      <h2 id="zeiten-titel" class="zeiten__titel">Öffnungszeiten</h2>
+      <dl class="zeiten__woche">
+        {woche.map((w) => (
+          <div data-tag={w.tag}>
+            <dt>{w.name}</dt>
+            <dd>{w.zeit}</dd>
+          </div>
+        ))}
+      </dl>
+      <div class="zeiten__hinweise">
+        {ueberNacht && (
+          <p>
+            Die Zeit nach Mitternacht gehört zum Vortag. Freitag 8:30 bis 5 Uhr heißt:
+            offen bis Samstag früh um 5.
+          </p>
+        )}
+        {bar.feiertage_normal && <p>An Feiertagen haben wir ganz normal geöffnet.</p>}
+        {sonder.length > 0 && (
+          <div class="zeiten__sonder">
+            <h3>Besondere Tage</h3>
+            <dl>
+              {sonder.map((s) => (
+                <div>
+                  <dt>{s.datum}</dt>
+                  <dd>{s.zeit}{s.hinweis && `, ${s.hinweis}`}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <section class="flaeche flaeche--papier infos" aria-label="Anreise und Zugang">
+    <div class="raster">
+      <div class="infos__bahn">
+        <h2>Mit der S-Bahn</h2>
+        <p>
+          Die Linien {linienText} halten am Bahnhof {bar.stadt}. In der Fahrplanauskunft heißt die
+          Haltestelle „{bar.anfahrt.haltestelle}“. Wir sind direkt in der Unterführung.
+        </p>
+      </div>
+      {ohneStufen.length > 0 && (
+        <div class="infos__zugang">
+          <h2>Ohne Stufen</h2>
+          <p>{ohneStufen.join(" und ")}.</p>
+        </div>
+      )}
+      {parken && (
+        <div class="infos__parken">
+          <h2>Mit dem Auto</h2>
+          <p>{parken}</p>
+        </div>
+      )}
+    </div>
+  </section>
+</Basis>
+
+<script>
+  // Markiert den heutigen Wochentag in der Tabelle (Berliner Zeit).
+  import { berlin } from "../lib/oeffnungszeiten";
+  const { tag } = berlin(new Date());
+  document.querySelector(`[data-tag="${tag}"]`)?.setAttribute("aria-current", "date");
+</script>
+
+<style>
+  .weg { --weg-oben: clamp(2rem, 5vw, 4rem); padding: var(--weg-oben) var(--rand) 0; }
+  .weg__text { display: grid; gap: 1.25rem; justify-items: start; }
+  .weg h1 { display: grid; gap: 0.5rem; }
+  .weg__titel { font-family: var(--schrift-titel); font-size: clamp(2.75rem, 10vw, 5rem); line-height: 1; }
+  .weg__ort { font-size: 1.125rem; font-weight: 600; color: var(--stahl-hell); }
+  .weg__lage { font-size: 1.375rem; line-height: 1.4; max-width: 28ch; }
+  .weg__tuer { max-width: 36ch; color: var(--stahl-hell); }
+  .weg__aktionen { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.5rem; }
+
+  /* Am Handy: Foto über die ganze Breite, es endet genau an der Eichenfläche */
+  .weg__bild { display: block; max-width: none; margin: clamp(2rem, 5vw, 3rem) calc(-1 * var(--rand)) 0; }
+  .weg__bild img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; object-position: 12% 50%; }
+  .zeiten__titel { margin-bottom: 1.5rem; }
+  .zeiten__woche { margin: 0; display: grid; gap: 0.35rem; max-width: 30rem; }
+  .zeiten__woche div {
+    display: grid;
+    grid-template-columns: 8.5rem 1fr;
+    gap: 1rem;
+    padding: 0.3rem 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .zeiten__woche dd { margin: 0; }
+  /* heute: kräftiger, mit roter Marke links */
+  .zeiten__woche [aria-current="date"] {
+    font-weight: 600;
+    border-left: 4px solid var(--decke);
+    padding-left: calc(0.75rem - 4px);
+    margin-left: -0.75rem;
+  }
+  .zeiten__hinweise { margin-top: 2rem; display: grid; gap: 1.5rem; max-width: 44ch; }
+  .zeiten__sonder h3 { font-size: 1.375rem; margin-bottom: 0.5rem; }
+  .zeiten__sonder dl { margin: 0; display: grid; gap: 0.35rem; }
+  .zeiten__sonder dd { margin: 0; }
+
+  .infos .raster { row-gap: clamp(2.5rem, 6vw, 3.5rem); }
+  .infos h2 { font-size: clamp(1.75rem, 4vw, 2.5rem); margin-bottom: 0.75rem; }
+  .infos p { max-width: 46ch; }
+
+  @media (min-width: 56.25em) {
+    .weg { --weg-oben: clamp(3rem, 5vw, 4.5rem); }
+    .weg__text { grid-column: 1 / span 5; grid-row: 1; align-self: center; padding-bottom: clamp(3rem, 6vw, 5rem); }
+    /* Rechts füllt das Foto die dunkle Fläche: vom Kopf bis zur Eichenfläche, bis an den Rand */
+    .weg__bild {
+      position: relative;
+      grid-column: 7 / span 6;
+      grid-row: 1;
+      min-height: 30rem;
+      margin: calc(-1 * var(--weg-oben)) calc(-1 * var(--bis-rand)) 0 0;
+    }
+    .weg__bild img { position: absolute; inset: 0; height: 100%; aspect-ratio: auto; object-position: 0% 50%; }
+
+    .zeiten__titel { grid-column: 2 / span 10; }
+    .zeiten__woche { grid-column: 2 / span 5; }
+    .zeiten__woche div { grid-template-columns: 10rem 1fr; }
+    .zeiten__hinweise { grid-column: 8 / span 4; margin-top: 0; align-self: start; }
+
+    .infos__bahn { grid-column: 2 / span 5; }
+    .infos__zugang { grid-column: 8 / span 4; padding-top: 4rem; }
+    .infos__parken { grid-column: 2 / span 5; }
+  }
+</style>

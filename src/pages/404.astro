@@ -1,0 +1,31 @@
+---
+import { url } from "../lib/pfad";
+import Basis from "../layouts/Basis.astro";
+---
+
+<Basis
+  titel="Seite nicht gefunden | PLATFORM Kornwestheim"
+  beschreibung="Diese Seite gibt es beim PLATFORM in Kornwestheim nicht."
+  pfad="/404"
+  noindex
+>
+  <section class="nichts">
+    <div class="nichts__innen">
+      <h1>Dieses Gleis gibt es nicht.</h1>
+      <p>Die Seite, die du suchst, haben wir nicht gefunden. Hier geht es weiter:</p>
+      <div class="nichts__wege">
+        <a class="knopf knopf--rot" href={url("/")}>Zur Startseite</a>
+        <a class="knopf knopf--rahmen" href={url("/karte")}>Karte ansehen</a>
+        <a class="knopf knopf--rahmen" href={url("/anfahrt")}>Anfahrt ansehen</a>
+      </div>
+    </div>
+  </section>
+</Basis>
+
+<style>
+  .nichts { padding: clamp(4rem, 12vw, 9rem) var(--rand) var(--abschnitt); }
+  .nichts__innen { max-width: 88rem; margin-inline: auto; display: grid; gap: 1.25rem; justify-items: start; }
+  .nichts h1 { font-family: var(--schrift-titel); font-size: clamp(2.75rem, 9vw, 5.5rem); line-height: 1.02; color: var(--neon); max-width: 14ch; }
+  .nichts p { font-size: 1.25rem; max-width: 36ch; }
+  .nichts__wege { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.5rem; }
+</style>

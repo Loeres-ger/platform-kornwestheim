@@ -1,0 +1,58 @@
+---
+import { url } from "../lib/pfad";
+import Kontakt from "./Kontakt.astro";
+interface Props { pfad: string }
+const { pfad } = Astro.props;
+const aktiv = (p: string) => (pfad === p ? "page" : undefined);
+---
+
+<header class="kopf">
+  <a class="kopf__name" href={url("/")} aria-label="PLATFORM, zur Startseite">PLATFORM</a>
+  <nav class="kopf__nav" aria-label="Hauptmenü">
+    <a href={url("/karte")} aria-current={aktiv("/karte")}>Karte</a>
+    <a class="kopf__breit" href={url("/anfahrt")} aria-current={aktiv("/anfahrt")}>Anfahrt</a>
+    <Kontakt art="anrufen" class="knopf knopf--rahmen kopf__breit">Anrufen</Kontakt>
+  </nav>
+</header>
+
+<style>
+  .kopf {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 4.25rem;
+    padding: 0.75rem var(--rand);
+    background: var(--decke);
+    view-transition-name: kopf;
+  }
+  /* Der Name wie die Leuchtschrift an der Wand (F3) */
+  .kopf__name {
+    font-family: var(--schrift-titel);
+    font-size: clamp(1.5rem, 4.2vw, 2rem);
+    letter-spacing: 0.14em;
+    color: var(--neon);
+    text-decoration: none;
+    line-height: 1;
+    padding-block: 0.4rem;
+  }
+  .kopf__nav {
+    display: flex;
+    align-items: center;
+    gap: clamp(1rem, 2.5vw, 2rem);
+  }
+  /* Unterstrich wächst von links, auf der aktuellen Seite steht er fest */
+  .kopf__nav > a:not(.knopf) {
+    text-decoration: none;
+    padding-block: 0.6rem;
+    background: linear-gradient(var(--neon), var(--neon)) left bottom / 0 2px no-repeat;
+    transition: background-size 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .kopf__nav > a:not(.knopf):hover,
+  .kopf__nav > a[aria-current="page"] { background-size: 100% 2px; }
+  .kopf__nav .knopf { min-height: 2.5rem; padding: 0.4rem 1rem; }
+
+  @media (max-width: 56.24em) {
+    .kopf__breit { display: none; }
+  }
+</style>

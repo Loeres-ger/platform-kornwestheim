@@ -1,0 +1,172 @@
+/* PLATFORM Café & Bar – Grundstil. Farben und Herkunft: docs/design.md */
+
+@font-face {
+  font-family: "Tilt Neon";
+  src: url("/fonts/tilt-neon-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Barlow";
+  src: url("/fonts/barlow-400-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Barlow";
+  src: url("/fonts/barlow-600-latin.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* aus den Fotos, siehe docs/design.md */
+  --decke: #221918;     /* F3/F4 Decke */
+  --neon: #e3141c;      /* F3 Leuchtschrift */
+  --neon-dunkel: #b3121a; /* kleines Rot auf hellem Grund */
+  --eiche: #c08550;     /* F3 Eichenboden */
+  --papier: #e7e5e0;    /* F1 Papier der Karte */
+  --stahl: #8f8985;     /* F5 Edelstahl */
+  --stahl-hell: #b9b2ad;
+  --weiss: #fffaf7;
+
+  --schrift-titel: "Tilt Neon", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --schrift-text: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --rand: clamp(1.25rem, 5vw, 5rem);
+  --abschnitt: clamp(3.5rem, 9vw, 7.5rem);
+  --leiste: 3.5rem; /* feste Leiste unten auf dem Handy */
+  --fokus: var(--papier);
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: 1rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+
+  /* Seitenwechsel: weich überblenden, ohne JavaScript. Kopf und Leiste bleiben stehen. */
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.28s;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--decke);
+  color: var(--papier);
+  font-family: var(--schrift-text);
+  font-size: 1.125rem; /* 18 px */
+  line-height: 1.6;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+img, svg, picture { display: block; max-width: 100%; }
+img { height: auto; }
+
+/* lange deutsche Wörter in schmalen Spalten trennen statt überlaufen */
+h1, h2, h3 { margin: 0; font-weight: 400; line-height: 1.1; overflow-wrap: break-word; hyphens: auto; }
+h2, h3 { font-family: var(--schrift-titel); letter-spacing: 0.01em; }
+h2 { font-size: clamp(2rem, 6vw, 3.5rem); }
+h3 { font-size: clamp(1.375rem, 3.2vw, 1.75rem); }
+p { margin: 0; }
+
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, currentColor 50%, transparent);
+  transition: text-decoration-color 0.2s, text-underline-offset 0.2s;
+}
+a:hover { text-decoration-color: currentColor; text-underline-offset: 0.26em; }
+
+:focus-visible {
+  outline: 3px solid var(--fokus);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+
+.nur-vorlesen {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  overflow: hidden; clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.springen {
+  position: absolute; left: var(--rand); top: -4rem;
+  background: var(--papier); color: var(--decke);
+  padding: 0.5rem 1rem; z-index: 30;
+}
+.springen:focus { top: 0.5rem; }
+
+/* Knöpfe: einzige Elemente mit Rahmen. Eckig, überall gleich. */
+.knopf {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0.7rem 1.35rem;
+  border: 2px solid transparent;
+  border-radius: 2px;
+  font: 600 1.0625rem/1.2 var(--schrift-text);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s, transform 0.12s;
+}
+.knopf:active { transform: translateY(1px); }
+:where(button.knopf) { background: none; cursor: pointer; }
+.knopf--rot { background: var(--neon); color: var(--weiss); }
+.knopf--rot:hover { background: #c40f16; }
+.knopf--rahmen { border-color: var(--papier); color: var(--papier); }
+.knopf--rahmen:hover { background: var(--papier); color: var(--decke); }
+.knopf--dunkel { border-color: var(--decke); color: var(--decke); }
+.knopf--dunkel:hover { background: var(--decke); color: var(--papier); }
+.knopf--decke { background: var(--decke); color: var(--papier); }
+.knopf--decke:hover { background: #3a2f2d; }
+
+/* Flächen über die ganze Breite */
+.flaeche { padding-block: var(--abschnitt); padding-inline: var(--rand); }
+.flaeche--eiche { background: var(--eiche); color: var(--decke); --fokus: var(--decke); }
+.flaeche--papier { background: var(--papier); color: var(--decke); --fokus: var(--decke); }
+/* Rot wie die Leuchtschrift. Weiß darauf hat 4,6 : 1 */
+.flaeche--rot { background: var(--neon); color: var(--weiss); --fokus: var(--weiss); }
+
+/* gemeinsames Raster */
+.raster {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: clamp(1rem, 2.2vw, 2rem);
+  max-width: 88rem;
+  margin-inline: auto;
+}
+.raster > * { grid-column: 1 / -1; }
+
+/* Fotos bis an den Bildschirmrand: --bis-rand ist der Abstand vom Raster bis zum Rand,
+   auch wenn das Raster auf sehr breiten Bildschirmen in der Mitte steht. */
+.bis-rand { container-type: inline-size; }
+.bis-rand > .raster { --bis-rand: calc(var(--rand) + (100cqw - min(100cqw, 88rem)) / 2); }
+
+.text { max-width: 66ch; }
+.am-stueck { white-space: nowrap; } /* z. B. „70806 Kornwestheim“ nie trennen */
+
+/* Platz für die feste Leiste unten auf dem Handy */
+@media (max-width: 56.24em) {
+  body { padding-bottom: calc(var(--leiste) + env(safe-area-inset-bottom)); }
+}

@@ -1,0 +1,144 @@
+# Die Getränkekarte. Reihenfolge wie auf der gedruckten Karte.
+# Preis ändern: nur die Zahl in Anführungszeichen ändern, z. B. preis: "4,50"
+# kennz = Kennzeichnung (Zusatzstoffe/Allergene), genau wie auf der Karte.
+
+# Bedeutung der Kennzeichnungen. Fehlt noch (PLATZHALTER).
+# Beispiel:  - { zeichen: "1", text: "mit Farbstoff" }
+legende: []
+
+kategorien:
+  - id: aktion
+    titel: "Aktionsangebot"
+    hinweis: "Anheuser-Busch"
+    positionen:
+      - { name: "Bud Bier", menge: "Fl. 0,3 l", preis: "2,90" }
+
+  - id: bier
+    titel: "Bier"
+    gruppen:
+      - titel: "Bier vom Fass"
+        positionen:
+          - { name: "Spaten Münchner Hell", menge: "0,5 l", preis: "4,20" }
+          - { name: "Franziskaner Weißbier", menge: "0,5 l", preis: "4,20" }
+      - titel: "Flaschenbier"
+        positionen:
+          - { name: "Franziskaner Hefe alkoholfrei", menge: "0,5 l", preis: "3,50" }
+          - { name: "Franziskaner Kristall", menge: "0,5 l", preis: "3,80" }
+          - { name: "Beck’s Pils", menge: "0,33 l", preis: "3,50" }
+          - { name: "Beck’s Blue alkoholfrei", menge: "0,33 l", preis: "3,50" }
+          - { name: "Beck’s Green", menge: "0,33 l", preis: "3,50" }
+          - { name: "Corona Extra", menge: "0,33 l", preis: "4,50" }
+          - { name: "Corona Zero alkoholfrei", menge: "0,355 l", preis: "4,50" }
+          - { name: "San Miguel", menge: "0,33 l", preis: "4,50" }
+
+  - id: prosecco-spritz
+    titel: "Prosecco, Spritz & Cocktails"
+    positionen:
+      - { name: "Prosecco", kennz: "J", menge: "Fl. 0,2 l", preis: "8,00" }
+      - { name: "Aperol Spritz", kennz: "1,J", preis: "6,00" }
+      - { name: "Campari Soda", kennz: "1", preis: "6,00" }
+      - { name: "Campari Orange", kennz: "1", preis: "7,00" }
+      - { name: "Lillet Wild Berry", preis: "6,00" }
+      - { name: "Hugo", preis: "6,00" }
+
+  - id: champagner
+    titel: "Champagner"
+    positionen:
+      - { name: "Moët & Chandon", kennz: "J", menge: "Fl. 0,75 l", preis: "99,00" }
+
+  - id: wein
+    titel: "Wein"
+    gruppen:
+      - titel: "Rotwein"
+        positionen:
+          - { name: "Trollinger mit Lemberger", menge: "0,2 l", preis: "4,00" }
+          - { name: "Fantini Primitivo Puglia", menge: "0,2 l", preis: "4,50" }
+      - titel: "Weißwein"
+        positionen:
+          - { name: "Riesling trocken", menge: "0,2 l", preis: "4,00" }
+          - { name: "Sauvignon Blanc", menge: "0,2 l", preis: "4,50" }
+      - titel: "Roséwein"
+        positionen:
+          - { name: "Weingut Steitz trocken", menge: "0,2 l", preis: "4,00" }
+
+  - id: weinschorle
+    titel: "Weinschorle"
+    positionen:
+      - { name: "Weinschorle Weiß", kennz: "J", menge: "0,2 l", preis: "3,50" }
+      - { name: "Weinschorle Rot", kennz: "J", menge: "0,2 l", preis: "3,50" }
+      - { name: "Weinschorle Rosé", kennz: "J", menge: "0,2 l", preis: "3,50" }
+
+  - id: spirituosen
+    titel: "Spirituosen & Liköre"
+    hinweis: "je 2 cl"
+    positionen:
+      - { name: "Rum", preis: "3,00" }
+      - { name: "Bacardi", preis: "3,00" }
+      - { name: "Wodka Absolut", preis: "3,00" }
+      - { name: "Limoncello", preis: "3,00" }
+      - { name: "Fernet Branca", preis: "3,00" }
+      - { name: "Averna", preis: "3,00" }
+      - { name: "Ramazzotti", preis: "3,00" }
+      - { name: "Williams-Christ-Birne", preis: "3,00" }
+      - { name: "Jägermeister", preis: "3,00" }
+      - { name: "Sambuca", preis: "3,00" }
+      - { name: "Tequila weiß", preis: "3,00" }
+      - { name: "Tequila Gold", preis: "3,00" }
+      - { name: "Wodka", preis: "3,00" }
+      - { name: "Obstler", preis: "3,00" }
+      - { name: "Ouzo", preis: "3,00" }
+      - { name: "Batida de Coco", preis: "3,00" }
+      - { name: "Asbach", preis: "3,00" }
+      - { name: "Metaxa", preis: "3,00" }
+      - { name: "Baileys", preis: "3,00" }
+      - { name: "Southern Comfort", preis: "3,00" }
+      - { name: "Ficken Likör", preis: "3,00" }
+      - { name: "Martini", menge: "4 cl", preis: "4,00" }
+      - { name: "Jameson", preis: "4,00" }
+      - { name: "Johnnie Walker Red", preis: "4,00" }
+      - { name: "Johnnie Walker Black", preis: "4,00" }
+      - { name: "Hennessy", preis: "4,00" }
+      - { name: "Jack Daniel’s", preis: "4,00" }
+
+  - id: longdrinks
+    titel: "Longdrinks"
+    hinweis: "je 4 cl"
+    positionen:
+      - { name: "Havana Cola", kennz: "1,6,9", preis: "6,00" }
+      - { name: "Bacardi Cola", kennz: "1,6,9", preis: "6,00" }
+      - { name: "Gin Tonic", kennz: "10", preis: "6,00" }
+      - { name: "Vodka Lemon", kennz: "10", preis: "6,00" }
+      - { name: "Vodka Red Bull", kennz: "1,9", preis: "7,00" }
+      - { name: "Jack Daniel’s Cola", kennz: "1,6,9", preis: "7,00" }
+      - { name: "Jim Beam Cola", kennz: "1,6,9", preis: "7,00" }
+      - { name: "Batida Kirsch", preis: "6,00" }
+      - { name: "Prosecco Bull", preis: "7,20" }
+      - { name: "Jäger Bull", preis: "6,50" }
+      - { name: "Jäger on Ice", preis: "4,80" }
+      - { name: "Jäger Kirsch", preis: "6,00" }
+
+  - id: kaffee-tee
+    titel: "Kaffee & Tee"
+    positionen:
+      - { name: "Kaffee", kennz: "9", preis: "3,00" }
+      - { name: "Doppelter Kaffee", kennz: "9", preis: "5,50" }
+      - { name: "Cappuccino", kennz: "9,E", preis: "3,50" }
+      - { name: "Latte Macchiato", kennz: "9,E", preis: "3,50" }
+      - { name: "Espresso", kennz: "9", preis: "2,70" }
+      - { name: "Doppelter Espresso", kennz: "9", preis: "4,00" }
+      - { name: "Milchkaffee", kennz: "9,E", preis: "3,50" }
+      - { name: "Heiße Schokolade", kennz: "E", preis: "3,50" }
+      - { name: "Café frappé", kennz: "9", preis: "4,00" }
+      - { name: "Freddo Espresso", kennz: "9", preis: "4,00" }
+      - { name: "Freddo Cappuccino", kennz: "9,E", preis: "4,50" }
+
+  - id: to-go
+    titel: "To Go"
+    positionen:
+      - { name: "Stilles Wasser", menge: "Fl. 0,5 l", preis: "2,50" }
+      - { name: "Coca-Cola", menge: "Fl. 0,2 l", preis: "3,00" }
+      - { name: "Coca-Cola Zero", menge: "Fl. 0,2 l", preis: "3,00" }
+      - { name: "Jack Daniel’s & Cola", menge: "Dose", preis: "6,00" }
+      - { name: "Verschiedene Durstlöscher", menge: "0,5 l", preis: "2,00" }
+      - { name: "Kaffee zum Mitnehmen", preis: "3,00" }
+      - { name: "Verschiedene Sorten Tee", preis: "3,00" }

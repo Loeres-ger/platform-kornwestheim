@@ -1,0 +1,70 @@
+---
+// Geschichte: wer hinter dem PLATFORM steht. Oben ein Panorama über die ganze Breite,
+// seine Oberkante ist zugleich die Kante zur hellen Kartenfläche darüber.
+import { getImage } from "astro:assets";
+import panorama from "../assets/bilder/platform-bar-kornwestheim-gastraum-fensterfront.jpg";
+import { bar } from "../lib/daten";
+
+const bild = {
+  avif: await getImage({ src: panorama, format: "avif", widths: [640, 960, 1310] }),
+  webp: await getImage({ src: panorama, format: "webp", widths: [640, 960, 1310] }),
+  jpg: await getImage({ src: panorama, format: "jpg", width: 1310 }),
+};
+---
+
+<section class="bahnhof" aria-labelledby="geschichte-titel">
+  <picture class="bahnhof__bild">
+    <source type="image/avif" srcset={bild.avif.srcSet.attribute} sizes="100vw" />
+    <source type="image/webp" srcset={bild.webp.srcSet.attribute} sizes="100vw" />
+    <img
+      src={bild.jpg.src}
+      width="1310"
+      height="480"
+      loading="lazy"
+      decoding="async"
+      alt="Der Gastraum vom Tresen aus: links die Glastür zur Unterführung mit einem Gast, dahinter die Fensterfront mit Lichterketten und goldenen Drahtleuchten."
+    />
+  </picture>
+
+  <div class="raster">
+    <div class="bahnhof__text">
+      <h2 id="geschichte-titel">Familienbetrieb am Bahnhof {bar.stadt}</h2>
+      <p>
+        Das {bar.kurzname} ist ein Familienbetrieb. Im {bar.eroeffnet} haben wir in der
+        Unterführung am Bahnhof aufgemacht. Wir möchten dem Bahnhof einen neuen Treffpunkt
+        geben und die Unterführung ein Stück schöner machen.
+      </p>
+      <p>
+        Bei uns wirst du freundlich bedient, ob beim schnellen Kaffee am Morgen oder beim
+        Bier nach Feierabend. Wir freuen uns auf jeden, der vorbeikommt.
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .bahnhof {
+    background: var(--decke);
+    padding: 0 var(--rand) var(--abschnitt);
+  }
+  /* randlos von links bis rechts */
+  .bahnhof__bild { display: block; max-width: none; margin-inline: calc(-1 * var(--rand)); }
+  .bahnhof__bild img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    object-position: 38% 50%;
+  }
+  .bahnhof__text { margin-top: clamp(2.5rem, 6vw, 4.5rem); display: grid; gap: 1rem; }
+  .bahnhof__text p { max-width: 52ch; }
+
+  @media (min-width: 40em) {
+    .bahnhof__bild img { aspect-ratio: 2 / 1; }
+  }
+  @media (min-width: 56.25em) {
+    .bahnhof__bild img { aspect-ratio: 1310 / 480; max-height: 40rem; object-position: 50% 50%; }
+    .bahnhof__text { grid-column: 2 / span 7; }
+    .bahnhof__text h2 { font-size: clamp(2.25rem, 4vw, 3.5rem); margin-bottom: 0.5rem; }
+  }
+</style>

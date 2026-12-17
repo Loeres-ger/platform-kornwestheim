@@ -1,0 +1,61 @@
+---
+import { url } from "../lib/pfad";
+import { adresseBekannt, bar, istPlatzhalter, telLink, telefonBekannt } from "../lib/daten";
+import { plan, zeilen } from "../lib/plan";
+const zeiten = zeilen(plan.woche);
+---
+
+<footer class="fuss">
+  <div class="fuss__innen">
+    <div class="fuss__bar">
+      <p class="fuss__name">{bar.name}</p>
+      <p>{bar.spruch}</p>
+      <p>{bar.lage}</p>
+      {adresseBekannt && <p>{bar.adresse.strasse},{" "}<span class="am-stueck">{bar.adresse.plz} {bar.adresse.ort}</span></p>}
+      {telefonBekannt && <p><a href={telLink}>{bar.telefon.anzeige}</a></p>}
+      {!istPlatzhalter(bar.email) && <p><a href={`mailto:${bar.email}`}>{bar.email}</a></p>}
+    </div>
+    <dl class="fuss__zeiten" aria-label="Öffnungszeiten">
+      {zeiten.map((z) => (
+        <div>
+          <dt>{z.tageLang}</dt>
+          <dd>{z.zeit}</dd>
+        </div>
+      ))}
+    </dl>
+    {bar.testseite.aktiv && (
+      <p class="fuss__test">
+        Testseite von {bar.testseite.name}, nicht vom Betreiber der Bar. Mehr im <a href={url("/impressum")}>Impressum</a>.
+      </p>
+    )}
+    <nav aria-label="Seiten" class="fuss__links">
+      <a href={url("/karte")}>Getränkekarte</a>
+      <a href={url("/anfahrt")}>Anfahrt</a>
+      <a href={url("/impressum")}>Impressum</a>
+      <a href={url("/datenschutz")}>Datenschutz</a>
+    </nav>
+  </div>
+</footer>
+
+<style>
+  .fuss {
+    padding: clamp(3rem, 7vw, 5rem) var(--rand) clamp(2.5rem, 6vw, 4rem);
+    color: var(--stahl-hell);
+    font-size: 1rem;
+  }
+  .fuss__innen { max-width: 88rem; margin-inline: auto; display: grid; gap: 2rem; }
+  .fuss__bar { display: grid; gap: 0.25rem; }
+  .fuss__name { font-family: var(--schrift-titel); font-size: 1.5rem; color: var(--papier); margin-bottom: 0.25rem; }
+  .fuss__zeiten { margin: 0; display: grid; gap: 0.25rem; }
+  .fuss__zeiten div { display: flex; gap: 1rem; }
+  .fuss__zeiten dt { min-width: 11rem; }
+  .fuss__zeiten dd { margin: 0; color: var(--papier); font-variant-numeric: tabular-nums; }
+  .fuss__test { grid-column: 1 / -1; order: 9; max-width: 60ch; font-size: 0.9375rem; }
+  .fuss__links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
+  .fuss__links a { padding-block: 0.4rem; }
+
+  @media (min-width: 56.25em) {
+    .fuss__innen { grid-template-columns: 5fr 4fr 3fr; align-items: start; }
+    .fuss__links { flex-direction: column; align-items: flex-start; gap: 0.25rem; }
+  }
+</style>

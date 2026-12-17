@@ -1,0 +1,93 @@
+---
+// Impressum nach § 5 DDG. Alle Angaben aus content/bar.yaml.
+// Testseite (testseite.aktiv): Anbieter ist der Testbetreiber, nicht die Bar.
+// Sonst: Angaben der Bar, ENTWURF, vor dem Start prüfen lassen.
+import Basis from "../layouts/Basis.astro";
+import Rechtstext from "../components/Rechtstext.astro";
+import Wert from "../components/Wert.astro";
+import { bar, istPlatzhalter } from "../lib/daten";
+
+const i = bar.impressum;
+const t = bar.testseite;
+const vorhanden = (w: string) => w !== "" && w != null;
+---
+
+<Basis
+  titel="Impressum | PLATFORM Café & Bar Kornwestheim"
+  beschreibung="Impressum des PLATFORM Café & Bar am Bahnhof Kornwestheim: Anbieter, Anschrift und Kontakt."
+  pfad="/impressum"
+  krumen={[{ name: "Impressum", pfad: "/impressum" }]}
+>
+  <Rechtstext titel="Impressum">
+    {t.aktiv ? (
+      <>
+        <h2>Das ist eine Testseite</h2>
+        <p>
+          Diese Website ist zurzeit nur eine Testseite.
+          Sie stammt nicht vom Betreiber der {bar.name} und wird nicht von ihm betrieben. Ich, {t.name}, habe sie nur zum Testen online gestellt,
+          mit Einverständnis des Inhabers der Bar.
+        </p>
+        <p>Alle Angaben zur Bar auf dieser Testseite, zum Beispiel Öffnungszeiten und Preise, sind ohne Gewähr.</p>
+
+        <h2>Angaben nach § 5 DDG</h2>
+        <p>
+          {t.name}<br />
+          {t.strasse}<br />
+          {t.plz} {t.ort}<br />
+          Deutschland
+        </p>
+
+        <h2>Kontakt</h2>
+        <p>E-Mail: <a href={`mailto:${t.email}`}>{t.email}</a></p>
+
+        <h2>Verantwortlich für den Inhalt</h2>
+        <p>Verantwortlich nach § 18 Abs. 2 Medienstaatsvertrag (MStV): {t.name}, Anschrift wie oben.</p>
+
+        <h2>Haftung für Links</h2>
+        <p>
+          „Route öffnen“ führt zu Google Maps. Für die Inhalte verlinkter Seiten sind allein deren
+          Betreiber verantwortlich. Zum Zeitpunkt der Verlinkung waren keine Rechtsverstöße erkennbar.
+        </p>
+
+        <h2>Fotos und Schriften</h2>
+        <p>
+          Fotos, Getränkekarte und Angaben zur Bar werden mit Einverständnis des Inhabers gezeigt.
+          Die Schriften „Tilt Neon“ und „Barlow“ stehen unter der SIL Open Font License 1.1 und
+          liegen auf demselben Server wie die Website.
+        </p>
+      </>
+    ) : (
+      <>
+    <h2>Angaben nach § 5 DDG</h2>
+    <p>
+      <Wert wert={i.inhaber} was="Inhaber oder Firma" /><br />
+      {bar.name}<br />
+      <Wert wert={bar.adresse.strasse} was="Straße und Hausnummer" /><br />
+      <Wert wert={bar.adresse.plz} was="PLZ" /> {bar.adresse.ort}
+    </p>
+    <p>Rechtsform: <Wert wert={i.rechtsform} was="Rechtsform" /></p>
+    {vorhanden(i.vertreten) && <p>Vertreten durch: <Wert wert={i.vertreten} was="vertretungsberechtigte Person" /></p>}
+
+    <h2>Kontakt</h2>
+    <p>
+      Telefon: <Wert wert={bar.telefon.anzeige} was="Telefonnummer" /><br />
+      E-Mail: {istPlatzhalter(bar.email) ? <Wert wert={bar.email} was="E-Mail-Adresse" /> : <a href={`mailto:${bar.email}`}>{bar.email}</a>}
+    </p>
+
+    {vorhanden(i.ust_id) && (
+      <>
+        <h2>Umsatzsteuer</h2>
+        <p>Umsatzsteuer-Identifikationsnummer nach § 27a UStG: <Wert wert={i.ust_id} was="USt-ID" /></p>
+      </>
+    )}
+
+    {vorhanden(i.register) && (
+      <>
+        <h2>Registereintrag</h2>
+        <p><Wert wert={i.register} was="Registergericht und Nummer" /></p>
+      </>
+    )}
+      </>
+    )}
+  </Rechtstext>
+</Basis>

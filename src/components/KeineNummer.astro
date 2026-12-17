@@ -1,0 +1,37 @@
+---
+// Das Fenster, das „Anrufen“ und „WhatsApp“ öffnen, solange keine Nummer hinterlegt ist.
+// Popover: schließt mit Esc, mit Tipp daneben oder mit dem Knopf.
+import { bar } from "../lib/daten";
+---
+
+<div id="keine-nummer" class="hinweis" popover role="dialog" aria-labelledby="keine-nummer-titel">
+  <p id="keine-nummer-titel" class="hinweis__titel">Noch keine Nummer hinterlegt</p>
+  <p>
+    {bar.testseite.aktiv && "Das ist eine Testseite. "}Sobald die Nummer der Bar da ist, kannst du
+    hier direkt anrufen oder per WhatsApp schreiben.
+  </p>
+  <button type="button" class="knopf knopf--rot" popovertarget="keine-nummer" popovertargetaction="hide">
+    Okay
+  </button>
+</div>
+
+<style>
+  .hinweis {
+    width: min(24rem, calc(100vw - 2.5rem));
+    padding: 1.75rem 1.5rem 1.5rem;
+    border: 2px solid var(--papier);
+    border-radius: 2px;
+    background: var(--decke);
+    color: var(--papier);
+  }
+  .hinweis::backdrop { background: rgb(20 15 14 / 0.6); }
+  .hinweis__titel { font-family: var(--schrift-titel); font-size: 1.75rem; line-height: 1.1; margin-bottom: 0.75rem; }
+  .hinweis .knopf { margin-top: 1.5rem; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hinweis:popover-open { transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.2, 0.7, 0.2, 1); }
+    @starting-style {
+      .hinweis:popover-open { opacity: 0; transform: translateY(0.5rem); }
+    }
+  }
+</style>

@@ -1,0 +1,24 @@
+---
+import Basis from "../layouts/Basis.astro";
+import Start from "../components/Start.astro";
+import Erwartung from "../components/Erwartung.astro";
+import KartenAuszug from "../components/KartenAuszug.astro";
+import Bahnhof from "../components/Bahnhof.astro";
+import ZeitenWeg from "../components/ZeitenWeg.astro";
+import Fragen from "../components/Fragen.astro";
+import { barDaten, fragenDaten } from "../lib/seo";
+---
+
+<Basis
+  titel="PLATFORM | Café & Bar am Bahnhof Kornwestheim"
+  beschreibung="Café und Bar in der Bahnhofsunterführung Kornwestheim. Täglich ab 8:30 offen, Fr und Sa bis 5 Uhr. Bier vom Fass, Kaffee, Longdrinks, Fußball live."
+  pfad="/"
+  daten={[barDaten(), fragenDaten()]}
+>
+  <Start />
+  <Erwartung />
+  <KartenAuszug />
+  <Bahnhof />
+  <ZeitenWeg />
+  <Fragen />
+</Basis>

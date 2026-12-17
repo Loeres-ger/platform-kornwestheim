@@ -1,0 +1,101 @@
+# Einstellungen für den Apache-Server (voraussichtlich ALL-INKL).
+# Wird beim Build unverändert in den Ordner dist/ kopiert und mit hochgeladen.
+
+# ---------------------------------------------------------------------------
+# Fehlerseite
+# ---------------------------------------------------------------------------
+ErrorDocument 404 /404.html
+
+# Ordner nicht auflisten, kein automatischer Schrägstrich am Ende
+Options -Indexes
+DirectorySlash Off
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # -------------------------------------------------------------------------
+  # Immer HTTPS
+  # -------------------------------------------------------------------------
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  # Ohne oder mit www: zum Start eine Variante festlegen und die beiden Zeilen
+  # darunter einkommentieren (Beispiel leitet www auf ohne www um).
+  # RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+  # RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
+
+  # -------------------------------------------------------------------------
+  # Saubere Adressen: /karte statt /karte.html oder /karte/
+  # -------------------------------------------------------------------------
+  # /karte.html  ->  /karte  (nur bei direktem Aufruf, nicht bei internen Umschreibungen)
+  RewriteCond %{THE_REQUEST} \s/+([^?\s]+?)\.html[\s?] [NC]
+  RewriteCond %1 !^404$
+  RewriteRule ^ /%1 [L,R=301]
+
+  # /index  ->  /
+  RewriteRule ^index$ / [L,R=301]
+
+  # /karte/  ->  /karte
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^(.+)/$ /$1 [L,R=301]
+
+  # /karte liefert karte.html aus
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{DOCUMENT_ROOT}/$1.html -f
+  RewriteRule ^([^.]+)$ /$1.html [L]
+
+  # -------------------------------------------------------------------------
+  # Alte Adressen (301). Hier eintragen, falls es eine alte Website gab, z. B.:
+  # RewriteRule ^speisekarte/?$ /karte [L,R=301]
+  # -------------------------------------------------------------------------
+</IfModule>
+
+# ---------------------------------------------------------------------------
+# Komprimieren
+# ---------------------------------------------------------------------------
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml application/xml application/javascript application/ld+json image/svg+xml
+</IfModule>
+
+# ---------------------------------------------------------------------------
+# Zwischenspeichern im Browser
+# ---------------------------------------------------------------------------
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresDefault "access plus 1 hour"
+  ExpiresByType text/html "access plus 0 seconds"
+  ExpiresByType application/xml "access plus 1 hour"
+  ExpiresByType text/plain "access plus 1 hour"
+  ExpiresByType image/avif "access plus 1 month"
+  ExpiresByType image/webp "access plus 1 month"
+  ExpiresByType image/jpeg "access plus 1 month"
+  ExpiresByType image/png "access plus 1 month"
+  ExpiresByType image/x-icon "access plus 1 month"
+  ExpiresByType font/woff2 "access plus 1 year"
+</IfModule>
+
+<IfModule mod_headers.c>
+  # Dateien in /_astro/ haben einen Fingerabdruck im Namen und ändern sich nie
+  <If "%{REQUEST_URI} =~ m#^/_astro/#">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </If>
+  <FilesMatch "\.woff2$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+
+  # Sicherheit
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+  # Erst einschalten, wenn HTTPS sicher läuft:
+  # Header always set Strict-Transport-Security "max-age=31536000"
+</IfModule>
+
+AddType image/avif .avif
+AddType font/woff2 .woff2
+AddType application/manifest+json .webmanifest

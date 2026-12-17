@@ -1,0 +1,131 @@
+---
+// „Morgens Café, abends Bar“ – nur bestätigte Fakten aus content/bar.yaml und der Karte.
+import { getImage } from "astro:assets";
+import streifen from "../assets/bilder/platform-bar-kornwestheim-gastraum-drahtleuchte.jpg";
+import { bar, kategorie, lageImSatz } from "../lib/daten";
+import { plan } from "../lib/plan";
+import { uhrzeit } from "../lib/oeffnungszeiten";
+
+const bild = {
+  avif: await getImage({ src: streifen, format: "avif", widths: [420, 640, 840] }),
+  webp: await getImage({ src: streifen, format: "webp", widths: [420, 640, 840] }),
+  jpg: await getImage({ src: streifen, format: "jpg", width: 640 }),
+};
+
+const fass = kategorie("bier").gruppen?.find((g) => g.titel === "Bier vom Fass")?.positionen ?? [];
+const toGoKaffee = kategorie("to-go").positionen?.find((p) => p.name === "Kaffee zum Mitnehmen");
+const fr = plan.woche.fr;
+const spaet = fr !== "zu" ? uhrzeit(fr.bis) : null;
+const anfaenge = new Set(Object.values(plan.woche).flatMap((z) => (z === "zu" ? [] : [z.von])));
+const frueh = anfaenge.size === 1 ? uhrzeit([...anfaenge][0]).replace(" Uhr", "") : null;
+
+const drinnen = [
+  bar.raucherbereich && "Raucherbereich",
+  bar.wlan && "WLAN für Gäste",
+  bar.stufenloser_zugang && "stufenloser Zugang",
+  bar.barrierefreies_wc && "ein barrierefreies WC",
+].filter(Boolean) as string[];
+const liste = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} und ${xs.at(-1)}` : xs[0]);
+
+const zeilen = [
+  {
+    stichwort: frueh ? `ab ${frueh}` : "Kaffee",
+    text: `Kaffee, Espresso, Cappuccino, Latte Macchiato und Freddo Espresso.${toGoKaffee ? ` Den Kaffee gibt’s auch zum Mitnehmen, für ${toGoKaffee.preis} €.` : ""}`,
+  },
+  {
+    stichwort: "vom Fass",
+    text: `${fass.map((p) => p.name).join(" und ")}, die Halbe für ${fass[0]?.preis} €.`,
+  },
+  {
+    stichwort: "live",
+    text: `Sport auf ${liste(bar.live_sport)}, auf mehreren Bildschirmen über dem Tresen.`,
+  },
+  spaet && {
+    stichwort: `bis ${spaet.replace(" Uhr", "")}`,
+    text: `Freitag und Samstag machen wir erst um ${spaet} morgens zu.`,
+  },
+  {
+    stichwort: "drinnen",
+    text: `${liste(drinnen)}.`.replace(/^./, (c) => c.toUpperCase()),
+  },
+  {
+    stichwort: "zahlen",
+    text: `${bar.bargeld ? "Bar oder mit" : "Mit"} ${liste(bar.zahlung)}.`,
+  },
+].filter(Boolean) as { stichwort: string; text: string }[];
+---
+
+<section class="flaeche flaeche--eiche bis-rand erwartung" aria-labelledby="erwartung-titel">
+  <div class="raster">
+    <div class="erwartung__kopf">
+      <h2 id="erwartung-titel">Morgens Café, abends Bar</h2>
+      <p class="erwartung__lede">
+        Das {bar.kurzname} ist Café und Bar in einem, {lageImSatz}. Das gibt es bei uns:
+      </p>
+    </div>
+    <dl class="erwartung__liste">
+      {zeilen.map((z) => (
+        <div class="erwartung__zeile">
+          <dt>{z.stichwort}</dt>
+          <dd>{z.text}</dd>
+        </div>
+      ))}
+    </dl>
+    <!-- nur am Desktop: am Handy zeigt das Hauptfoto oben schon denselben Raum -->
+    <picture class="erwartung__bild">
+      <source media="(min-width: 56.25em)" type="image/avif" srcset={bild.avif.srcSet.attribute} sizes="36vw" />
+      <source media="(min-width: 56.25em)" type="image/webp" srcset={bild.webp.srcSet.attribute} sizes="36vw" />
+      <img
+        src={bild.jpg.src}
+        width="840"
+        height="1868"
+        loading="lazy"
+        decoding="async"
+        alt="Blick durch den Gastraum: oben eine goldene Drahtleuchte, darunter der Tresen mit roter Lichtleiste und hellen Barhockern, vorne Holzstühle."
+      />
+    </picture>
+  </div>
+</section>
+
+<style>
+  .erwartung__kopf { display: grid; gap: 1rem; margin-bottom: clamp(2rem, 4vw, 3rem); }
+  .erwartung__lede { max-width: 40ch; font-size: 1.25rem; line-height: 1.5; }
+  .erwartung__liste { margin: 0; display: grid; gap: clamp(1.25rem, 2.5vw, 1.75rem); }
+  .erwartung__zeile { display: grid; gap: 0.1rem; }
+  .erwartung__zeile dt {
+    font-family: var(--schrift-titel);
+    font-size: clamp(1.75rem, 5vw, 2.5rem);
+    line-height: 1.05;
+  }
+  .erwartung__zeile dd { margin: 0; max-width: 44ch; }
+  .erwartung__bild { display: none; }
+
+  @media (min-width: 56.25em) {
+    .erwartung__kopf { grid-column: 6 / span 7; grid-row: 1; }
+    .erwartung__liste { grid-column: 6 / span 7; grid-row: 2; }
+    .erwartung__zeile {
+      grid-template-columns: minmax(9rem, 2fr) 5fr;
+      gap: 2rem;
+      align-items: baseline;
+    }
+    /* Hoher Streifen am linken Rand: von Kante zu Kante der Eichenfläche,
+       bis an den Bildschirmrand. Er bestimmt die Höhe nicht mit. */
+    .erwartung__bild {
+      display: block;
+      max-width: none;
+      position: relative;
+      grid-column: 1 / span 4;
+      grid-row: 1 / span 2;
+      margin-block: calc(-1 * var(--abschnitt));
+      margin-left: calc(-1 * var(--bis-rand));
+    }
+    .erwartung__bild img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 45%;
+    }
+  }
+</style>
