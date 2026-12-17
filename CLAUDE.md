@@ -2,12 +2,19 @@
 
 Vollständiger Auftrag: `docs/masterprompt.md` (gilt weiter, bei Zweifeln dort nachlesen).
 Bestandsaufnahme: `docs/material.md`.
+Beide liegen nur lokal (in `.gitignore`), genau wie die Originalfotos.
 
 ## Stand
 - Phase 1 erledigt, STOPP 1 beantwortet (Antworten oben in `docs/material.md`).
 - Phase 2 fertig, STOPP 2 freigegeben (Wunsch: schönere, flüssigere Übergänge, SEO-tauglicher Text mit Sitemap und Fragen).
 - Phase 3 fertig: alle Seiten (`/`, `/karte`, `/anfahrt`, `/impressum`, `/datenschutz`, 404), JSON-LD, Sitemap, robots.txt, `.htaccess`. Screenshots in `docs/vorschau/phase-3/`.
 - Runde am 18.12.: Fotos bündig in den Flächen, Geschichte als Familienbetrieb, Fragen zum Aufklappen, Adresse, Bargeld, Feiertage normal, Parken leer.
+- Testseite seit 18.12. auf GitHub Pages: Repository `Loeres-ger/platform-kornwestheim`, Adresse https://loeres-ger.github.io/platform-kornwestheim/ (Okay des Nutzers für diese Testseite).
+  - Jeder Push auf `main` veröffentlicht sofort. Pushen nur nach Okay.
+  - `testseite.aktiv: true` in `content/bar.yaml`: Impressum und Datenschutz nennen Elias Zarga als Testbetreiber, Fußzeile sagt „Testseite“. Zum echten Start auf `false`.
+  - Ohne Nummer öffnen „Anrufen“ und „WhatsApp“ nur das Fenster „Noch keine Nummer hinterlegt“ (`Kontakt.astro`, `KeineNummer.astro`). Keine private Nummer eintragen.
+  - Links und Dateien immer über `url()` aus `src/lib/pfad.ts`, weil die Seite in einem Unterordner liegt.
+  - Der lokale Branch `verlauf-lokal` enthält die Originalfotos und das Video. Nie pushen.
 - Als Nächstes Phase 4 (Abnahmeliste Abschnitt 8, Tablet-Anordnung, Lighthouse), dann Phase 5.
 - Offene Daten listet `npm run pruefen`.
 - Vorschau ansehen: `npx astro build`, dann `npx astro preview`. Screenshots neu: `GERAETE=handy-360,tablet-768,desktop-1440 node tools/screenshots.mjs http://localhost:4321 docs/vorschau/phase-3` (nutzt das installierte Edge; `SEITEN=` grenzt Seiten ein).

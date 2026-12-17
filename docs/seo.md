@@ -92,3 +92,8 @@ amenityFeature: WLAN, stufenloser Zugang, barrierefreies WC, Raucherbereich
 - **Saubere Adressen:** `build.format: file` und `.htaccess`, damit `/karte` ohne Schrägstrich am Ende läuft, so wie die Canonicals. Die `.htaccess` ist auf dem Apache bei ALL-INKL noch nicht getestet.
 - **`npm run pruefen`** listet alle PLATZHALTER, fehlende Koordinaten und die fehlende Legende. Vor dem Start muss die Liste leer sein.
 
+## Testseite (GitHub Pages)
+
+- Adresse: https://loeres-ger.github.io/platform-kornwestheim/. Der Workflow setzt `SITE_URL` und `BASE_PATH`, daraus entstehen OG-Bild, JSON-LD und Sitemap mit dieser Adresse.
+- `vorschau: true` bleibt: `noindex, nofollow` auf jeder Seite und kein Canonical, damit die Testadresse nicht bei Google landet.
+- Sobald die eigene Domain da ist: `domain` in `content/bar.yaml` setzen, dann gilt sie überall statt der Testadresse.
